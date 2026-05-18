@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import LoginModel from "../components/LoginModel";
 import { useDispatch, useSelector } from "react-redux";
@@ -6,7 +6,7 @@ import { Coins } from "lucide-react";
 import { serverUrl } from "../App";
 import { setUserData } from "../redux/userSlice";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 
 
 function Home() {
@@ -21,6 +21,15 @@ function Home() {
   const { userData } = useSelector((state) => state.user);
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation(); // ✅ ADD
+
+  // ✅ ADD — Pricing se aane par login modal auto-open
+  useEffect(() => {
+    if (location.state?.openLogin) {
+      setOpenLogin(true);
+    }
+  }, [location.state]);
+
   const handleLogOut = async () => {
     console.log("logout Click");
     try {
@@ -73,7 +82,7 @@ function Home() {
                   <img
                     src={
                       userData.avatar ||
-                      `https://ui-avatars.com/api/?name=${userData.name}` 
+                      `https://ui-avatars.com/api/?name=${userData.name}`
                     }
                     referrerPolicy="no-referrer"
                     alt={userData.name}

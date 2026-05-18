@@ -35,20 +35,15 @@ function Generate() {
         { withCredentials: true },
       );
 
-      console.log(result.data);
-
+      // ✅ Fix 1: loading pehle false karo — interval band ho jata hai
+      // ✅ Fix 2: websiteId use karo (website nahi)
+      setLoading(false);
       setProgress(100);
+      navigate(`/editor/${result.data.websiteId}`);
 
-      setTimeout(() => {
-        setLoading(false);
-
-        navigate(`/editor/${result.data.website}`);
-      }, 500);
     } catch (error) {
       console.log(error);
-
       setLoading(false);
-
       setError(
         error?.response?.data?.message || "Something went wrong",
       );

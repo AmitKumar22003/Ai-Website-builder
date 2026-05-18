@@ -8,6 +8,21 @@ import { Code2, MessageSquare, Monitor, Rocket, Send, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import Editor from "@monaco-editor/react";
 
+// ✅ Fix: Header ko component ke bahar nikala — ab double render nahi hoga
+function Header({ title, onClose }) {
+  return (
+    <div className="h-14 px-4 flex items-center justify-between border-b border-white/10">
+      <span className="font-semibold truncate">{title}</span>
+
+      {onClose && (
+        <button onClick={onClose}>
+          <X size={18} color="white" />
+        </button>
+      )}
+    </div>
+  );
+}
+
 function WebsiteEditor() {
   const { id } = useParams();
 
@@ -62,8 +77,6 @@ function WebsiteEditor() {
         },
       );
 
-      console.log(result);
-
       setMessages((prev) => [
         ...prev,
         {
@@ -77,6 +90,18 @@ function WebsiteEditor() {
       console.log(error);
     } finally {
       setUpdateLoading(false);
+    }
+  };
+
+  const handleDeploy = async () => {
+    try {
+      const result = await axios.get(
+        `${serverUrl}/api/website/deploy/${website._id}`,
+        { withCredentials: true },
+      );
+      window.open(`${result.data.url}`, "_blank");
+    } catch (error) {
+      console.log(error);
     }
   };
 
@@ -98,16 +123,11 @@ function WebsiteEditor() {
           },
         );
 
-        console.log(result);
-
         setWebsite(result.data);
-
         setCode(result.data.latestCode || "");
-
         setMessages(result.data.conversation || []);
       } catch (error) {
         console.log(error);
-
         setError(error.response?.data?.message || "Something went wrong");
       }
     };
@@ -117,7 +137,6 @@ function WebsiteEditor() {
 
   useEffect(() => {
     if (!iframeRef.current || !code) return;
-
     iframeRef.current.srcdoc = code;
   }, [code]);
 
@@ -137,24 +156,11 @@ function WebsiteEditor() {
     );
   }
 
-  function Header({ onClose }) {
-    return (
-      <div className="h-14 px-4 flex items-center justify-between border-b border-white/10">
-        <span className="font-semibold truncate">{website.title}</span>
-
-        {onClose && (
-          <button onClick={onClose}>
-            <X size={18} color="white" />
-          </button>
-        )}
-      </div>
-    );
-  }
-
   return (
     <div className="h-screen w-screen flex bg-black text-white overflow-hidden">
       <aside className="hidden lg:flex w-[380px] flex-col border-r border-white/10 bg-black/80">
-        <Header />
+        {/* ✅ title prop pass kiya */}
+        <Header title={website.title} />
 
         <div className="flex-1 flex flex-col overflow-hidden">
           <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
@@ -213,10 +219,16 @@ function WebsiteEditor() {
           <span className="text-xs text-zinc-400">Live Preview</span>
 
           <div className="flex gap-2">
-            <button className="flex items-center gap-2 px-4 py-1.5 rounded-lg bg-gradient-to-r from-indigo-500 to-purple-500 text-sm font-semibold hover:scale-105 transition">
-              <Rocket size={15} />
-              Deploy
-            </button>
+            {website.deployed ? (
+              ""
+            ) : (
+              <button
+                className="flex items-center gap-2 px-4 py-1.5 rounded-lg bg-linear-to-r from-indigo-500 to-purple-500 text-sm font-semibold hover:scale-105 transition"
+                onClick={handleDeploy}
+              >
+                <Rocket size={14} /> Deploy
+              </button>
+            )}
 
             <button className="p-2 lg:hidden" onClick={() => setShowChat(true)}>
               <MessageSquare size={18} />
@@ -226,8 +238,6 @@ function WebsiteEditor() {
               <Code2 size={18} />
             </button>
 
-            {/* FULL SCREEN BUTTON */}
-
             <button className="p-2" onClick={() => setShowFullPreview(true)}>
               <Monitor size={18} />
             </button>
@@ -235,7 +245,12 @@ function WebsiteEditor() {
         </div>
 
         <div className="flex-1 bg-white">
-          <iframe ref={iframeRef} className="w-full h-full" title="preview" />
+          <iframe
+            ref={iframeRef}
+            sandbox="allow-scripts allow-same-origin allow-forms"
+            className="w-full h-full"
+            title="preview "
+          />
         </div>
       </div>
 
@@ -248,7 +263,8 @@ function WebsiteEditor() {
             transition={{ duration: 0.3 }}
             className="fixed inset-0 z-[9999] bg-black flex flex-col"
           >
-            <Header onClose={() => setShowChat(false)} />
+            {/* ✅ title + onClose props */}
+            <Header title={website.title} onClose={() => setShowChat(false)} />
 
             <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
               {messages.map((m, i) => (
@@ -328,9 +344,7 @@ function WebsiteEditor() {
                 onChange={(value) => setCode(value || "")}
                 options={{
                   fontSize: 14,
-                  minimap: {
-                    enabled: false,
-                  },
+                  minimap: { enabled: false },
                   wordWrap: "on",
                   scrollBeyondLastLine: false,
                   automaticLayout: true,
@@ -359,6 +373,7 @@ function WebsiteEditor() {
             <iframe
               className="w-full h-full bg-white"
               srcDoc={code}
+              sandbox="allow-scripts allow-same-origin allow-forms"
               title="full-preview"
             />
           </motion.div>
