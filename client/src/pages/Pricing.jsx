@@ -2,10 +2,11 @@ import { ArrowLeft, Check, Coins } from "lucide-react";
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { motion } from "motion/react";
+import { motion } from "framer-motion";
 import { useSelector } from "react-redux";
 import axios from "axios";
 import { serverUrl } from "../App";
+
 const plans = [
   {
     key: "free",
@@ -75,6 +76,7 @@ function Pricing() {
       setLoading(null);
     }
   };
+
   return (
     <div className="relative min-h-screen overflow-hidden bg-[#050505] text-white px-6 pt-16 pb-24">
       <div className="absolute inset-0 pointer-events-none">
@@ -103,7 +105,7 @@ function Pricing() {
       <div className="relative z-10 max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
         {plans.map((p, i) => (
           <motion.div
-            key={i}
+            key={p.key}
             initial={{ opacity: 0, y: 40 }}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.12 }}
@@ -145,7 +147,7 @@ function Pricing() {
             </ul>
             <motion.button
               whileTap={{ scale: 0.96 }}
-              disabled={loading}
+              disabled={!!loading}
               onClick={() => handleBuy(p.key)}
               className={`w-full py-3 rounded-xl font-semibold transition
                               ${
@@ -162,4 +164,5 @@ function Pricing() {
     </div>
   );
 }
+
 export default Pricing;
