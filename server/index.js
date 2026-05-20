@@ -20,8 +20,7 @@ app.use(express.json());
 app.use(cookieParser());
 app.use(
   cors({
-    origin: "https://ai-website-builder-2-jssn.onrender.com",
-      //"http://localhost:5173",
+    origin:"http://localhost:5173",
     credentials: true,
   }),
 );
