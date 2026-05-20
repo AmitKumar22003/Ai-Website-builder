@@ -8,7 +8,6 @@ import { setUserData } from "../redux/userSlice";
 import axios from "axios";
 import { useNavigate, useLocation } from "react-router-dom";
 
-
 function Home() {
   const highlights = [
     "AI generated Code",
@@ -178,7 +177,9 @@ function Home() {
 
         <button
           className="px-10 py-4 rounded-xl bg-white text-black font-semibold hover:scale-105 transition mt-12"
-          onClick={() => userData ? navigate("/dashboard") : setOpenLogin(true)}
+          onClick={() =>
+            userData ? navigate("/dashboard") : setOpenLogin(true)
+          }
         >
           {userData ? "Go to dashboard" : "Get Started"}
         </button>
@@ -219,9 +220,12 @@ function Home() {
                 onClick={() => navigate(`/editor/${w._id}`)}
                 className="cursor-pointer rounded-2xl bg-white/5 border border-white/10 overflow-hidden"
               >
-                <div className="h-40 bg-black">
+                <div className="h-40 bg-black overflow-hidden">
+                  {/* ✅ FIX: sandbox attribute add kiya — pehle bilkul nahi tha */}
                   <iframe
                     srcDoc={w.latestCode}
+                    sandbox="allow-scripts"
+                    title={w.title || "Website Preview"}
                     className="w-[140%] h-[140%] scale-[0.72] origin-top-left pointer-events-none bg-white"
                   />
                 </div>

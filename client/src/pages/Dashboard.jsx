@@ -45,7 +45,6 @@ function Dashboard() {
       );
     } catch (error) {
       console.error("Deploy Error:", error);
-
       alert(error?.response?.data?.message || "Failed to deploy website");
     } finally {
       setDeployingId(null);
@@ -73,7 +72,6 @@ function Dashboard() {
         setWebsites(result?.data || []);
       } catch (error) {
         console.error("Get Websites Error:", error);
-
         setError(error?.response?.data?.message || "Failed to load websites");
       } finally {
         setLoading(false);
@@ -119,7 +117,6 @@ function Dashboard() {
           className="mb-10"
         >
           <p className="text-sm text-zinc-400 mb-1">Welcome Back</p>
-
           <h1 className="text-3xl font-bold">{userData?.name || "User"}</h1>
         </motion.div>
 
@@ -162,10 +159,11 @@ function Dashboard() {
                     className="relative h-40 bg-black cursor-pointer overflow-hidden"
                     onClick={() => navigate(`/editor/${w._id}`)}
                   >
+                    {/* ✅ FIX: sandbox="" ki jagah sahi permissions */}
                     <iframe
-                      sandbox=""
+                      sandbox="allow-scripts"
                       srcDoc={w.latestCode || ""}
-                      title={w.title}
+                      title={w.title || "Website Preview"}
                       className="absolute inset-0 w-[140%] h-[140%] scale-[0.72] origin-top-left pointer-events-none bg-white"
                     />
 
@@ -192,7 +190,6 @@ function Dashboard() {
                         className="mt-auto flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-gradient-to-r from-indigo-500 to-purple-500 hover:scale-105 transition disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         <Rocket size={18} />
-
                         {deployingId === w._id ? "Deploying..." : "Deploy"}
                       </button>
                     ) : (

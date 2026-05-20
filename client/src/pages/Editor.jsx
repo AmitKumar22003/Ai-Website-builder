@@ -8,7 +8,6 @@ import { Code2, MessageSquare, Monitor, Rocket, Send, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import Editor from "@monaco-editor/react";
 
-// ✅ Fix: Header ko component ke bahar nikala — ab double render nahi hoga
 function Header({ title, onClose }) {
   return (
     <div className="h-14 px-4 flex items-center justify-between border-b border-white/10">
@@ -159,7 +158,6 @@ function WebsiteEditor() {
   return (
     <div className="h-screen w-screen flex bg-black text-white overflow-hidden">
       <aside className="hidden lg:flex w-[380px] flex-col border-r border-white/10 bg-black/80">
-        {/* ✅ title prop pass kiya */}
         <Header title={website.title} />
 
         <div className="flex-1 flex flex-col overflow-hidden">
@@ -245,11 +243,12 @@ function WebsiteEditor() {
         </div>
 
         <div className="flex-1 bg-white">
+          {/* ✅ FIX: allow-same-origin hataya */}
           <iframe
             ref={iframeRef}
-            sandbox="allow-scripts allow-same-origin allow-forms"
+            sandbox="allow-scripts allow-forms"
             className="w-full h-full"
-            title="preview "
+            title="preview"
           />
         </div>
       </div>
@@ -263,7 +262,6 @@ function WebsiteEditor() {
             transition={{ duration: 0.3 }}
             className="fixed inset-0 z-[9999] bg-black flex flex-col"
           >
-            {/* ✅ title + onClose props */}
             <Header title={website.title} onClose={() => setShowChat(false)} />
 
             <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
@@ -370,10 +368,11 @@ function WebsiteEditor() {
               <X size={20} />
             </button>
 
+            {/* ✅ FIX: allow-same-origin hataya */}
             <iframe
               className="w-full h-full bg-white"
               srcDoc={code}
-              sandbox="allow-scripts allow-same-origin allow-forms"
+              sandbox="allow-scripts allow-forms"
               title="full-preview"
             />
           </motion.div>
