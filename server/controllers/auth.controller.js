@@ -42,6 +42,7 @@ export const logOut = async (req, res) => {
       httpOnly: true,
      /*  secure: false,
       sameSite: "strict", */
+      path:"/",
       secure: true,
       sameSite: "none",
     })
