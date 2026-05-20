@@ -19,11 +19,12 @@ function Home() {
   const [openLogin, setOpenLogin] = useState(false);
   const [openProfile, setOpenProfile] = useState(false);
   const { userData } = useSelector((state) => state.user);
+  const [websites, setWebsites] = useState(null);
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const location = useLocation(); // ✅ ADD
+  const location = useLocation();
 
-  // ✅ ADD — Pricing se aane par login modal auto-open
+  // Pricing se aane par login modal auto-open
   useEffect(() => {
     if (location.state?.openLogin) {
       setOpenLogin(true);
@@ -43,6 +44,21 @@ function Home() {
     }
   };
 
+  useEffect(() => {
+    if (!userData) return;
+    const handleGetAllWebsites = async () => {
+      try {
+        const result = await axios.get(`${serverUrl}/api/website/get-all`, {
+          withCredentials: true,
+        });
+        setWebsites(result.data || []);
+      } catch (error) {
+        console.log(error);
+      }
+    };
+    handleGetAllWebsites();
+  }, [userData]);
+
   return (
     <div className="relative min-h-screen bg-[#040404] text-white overflow-hidden">
       {/* Navbar */}
@@ -56,11 +72,17 @@ function Home() {
           <div className="text-lg font-semibold">GenWeb.ai</div>
 
           <div className="flex items-center gap-5">
-            <div className="hidden md:inline text-sm text-zinc-400 hover:text-white cursor-pointer"  onClick={() => navigate("/pricing")}>
+            <div
+              className="hidden md:inline text-sm text-zinc-400 hover:text-white cursor-pointer"
+              onClick={() => navigate("/pricing")}
+            >
               Pricing
             </div>
             {userData && (
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-sm cursor-pointer hover:bg-white/10 transition"  onClick={() => navigate("/pricing")}>
+              <div
+                className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-sm cursor-pointer hover:bg-white/10 transition"
+                onClick={() => navigate("/pricing")}
+              >
                 <Coins size={14} className="text-yellow-400" />
                 <span className="text-zinc-300">Credits</span>
                 <span>{userData.credits}</span>
@@ -105,7 +127,7 @@ function Home() {
                           {userData.email}
                         </p>
                       </div>
-                      <button className="md:hidden w-full px-4 py-3 flex items-center gap-2 text-sm border-b border-white/10 hover:bg-white/5 ">
+                      <button className="md:hidden w-full px-4 py-3 flex items-center gap-2 text-sm border-b border-white/10 hover:bg-white/5">
                         <Coins size={14} className="text-yellow-400" />
                         <span className="text-zinc-300">Credits</span>
                         <span>{userData.credits}</span>
@@ -118,7 +140,7 @@ function Home() {
                         Dashboard
                       </button>
                       <button
-                        className="w-full px-4 py-3 text-left text-sm text-red-400 hover:bg-white/5 "
+                        className="w-full px-4 py-3 text-left text-sm text-red-400 hover:bg-white/5"
                         onClick={handleLogOut}
                       >
                         Logout
@@ -155,32 +177,68 @@ function Home() {
         </motion.p>
 
         <button
-          className="mt-12 px-10 py-4 rounded-xl bg-white text-black font-semibold hover:scale-105 transition"
-          onClick={() => navigate("/dashboard")}
+          className="px-10 py-4 rounded-xl bg-white text-black font-semibold hover:scale-105 transition mt-12"
+          onClick={() => userData ? navigate("/dashboard") : setOpenLogin(true)}
         >
           {userData ? "Go to dashboard" : "Get Started"}
         </button>
       </section>
 
-      {/* Highlights */}
-      <section className="max-w-7xl mx-auto px-6 pb-32">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
-          {highlights.map((h, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              className="rounded-2xl bg-white/5 border border-white/10 p-8"
-            >
-              <h1 className="text-xl font-semibold mb-3">{h}</h1>
-              <p className="text-sm text-zinc-400">
-                GenWeb.ai builds real websites - clean code, animations,
-                responsiveness and scalable structure.
-              </p>
-            </motion.div>
-          ))}
-        </div>
-      </section>
+      {/* Highlights — only show when NOT logged in */}
+      {!userData && (
+        <section className="max-w-7xl mx-auto px-6 pb-32">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+            {highlights.map((h, i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, y: 40 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                className="rounded-2xl bg-white/5 border border-white/10 p-8"
+              >
+                <h1 className="text-xl font-semibold mb-3">{h}</h1>
+                <p className="text-sm text-zinc-400">
+                  GenWeb.ai builds real websites — clean code, animations,
+                  responsiveness and scalable structure.
+                </p>
+              </motion.div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Your Websites — only show when logged in and has websites */}
+      {userData && websites?.length > 0 && (
+        <section className="max-w-7xl mx-auto px-6 pb-32">
+          <h3 className="text-2xl font-semibold mb-6">Your Websites</h3>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {websites.slice(0, 3).map((w) => (
+              <motion.div
+                key={w._id}
+                whileHover={{ y: -6 }}
+                onClick={() => navigate(`/editor/${w._id}`)}
+                className="cursor-pointer rounded-2xl bg-white/5 border border-white/10 overflow-hidden"
+              >
+                <div className="h-40 bg-black">
+                  <iframe
+                    srcDoc={w.latestCode}
+                    className="w-[140%] h-[140%] scale-[0.72] origin-top-left pointer-events-none bg-white"
+                  />
+                </div>
+                <div className="p-4">
+                  <h3 className="text-base font-semibold line-clamp-2">
+                    {w.title}
+                  </h3>
+                  <p className="text-xs text-zinc-400">
+                    Last Updated{" "}
+                    {new Date(w.updatedAt).toLocaleDateString()}
+                  </p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Footer */}
       <footer className="border-t border-white/10 py-10 text-center text-sm text-zinc-500">
