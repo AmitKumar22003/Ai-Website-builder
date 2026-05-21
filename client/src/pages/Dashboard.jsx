@@ -17,7 +17,7 @@ function Dashboard() {
   const [deployingId, setDeployingId] = useState(null);
   const [copiedId, setCopiedId] = useState(null);
 
-  // Deploy Website
+  
   const handleDeploy = async (id) => {
     try {
       setDeployingId(id);
@@ -26,12 +26,11 @@ function Dashboard() {
         withCredentials: true,
       });
 
-      // Open deployed website
       if (result?.data?.url) {
         window.open(result.data.url, "_blank");
       }
 
-      // Update deployed state locally
+     
       setWebsites((prev) =>
         prev.map((website) =>
           website._id === id
@@ -51,14 +50,14 @@ function Dashboard() {
     }
   };
 
-  // Copy deploy link to clipboard
+
   const handleCopy = async (site) => {
     await navigator.clipboard.writeText(site.deployUrl);
     setCopiedId(site._id);
     setTimeout(() => setCopiedId(null), 2000);
   };
 
-  // Get All Websites
+
   useEffect(() => {
     const handleGetAllWebsites = async () => {
       try {
@@ -79,7 +78,7 @@ function Dashboard() {
     };
 
     handleGetAllWebsites();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    
   }, []);
 
   return (
@@ -107,9 +106,9 @@ function Dashboard() {
         </div>
       </div>
 
-      {/* Content */}
+     
       <div className="max-w-7xl mx-auto px-6 py-10">
-        {/* Welcome */}
+       
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
@@ -120,26 +119,25 @@ function Dashboard() {
           <h1 className="text-3xl font-bold">{userData?.name || "User"}</h1>
         </motion.div>
 
-        {/* Loading */}
         {loading && (
           <div className="mt-24 text-center text-zinc-400">
             Loading Your Websites...
           </div>
         )}
 
-        {/* Error */}
+        
         {error && !loading && (
           <div className="mt-24 text-center text-red-400">{error}</div>
         )}
 
-        {/* Empty */}
+     
         {!loading && !error && websites.length === 0 && (
           <div className="mt-24 text-center text-zinc-400">
             You have no websites
           </div>
         )}
 
-        {/* Websites */}
+     
         {!loading && !error && websites.length > 0 && (
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-8">
             {websites.map((w, i) => {
@@ -154,12 +152,12 @@ function Dashboard() {
                   whileHover={{ y: -6 }}
                   className="rounded-2xl bg-white/5 border border-white/10 overflow-hidden hover:bg-white/10 transition flex flex-col"
                 >
-                  {/* Preview */}
+                 
                   <div
                     className="relative h-40 bg-black cursor-pointer overflow-hidden"
                     onClick={() => navigate(`/editor/${w._id}`)}
                   >
-                    {/* ✅ FIX: sandbox="" ki jagah sahi permissions */}
+                  
                     <iframe
                       sandbox="allow-scripts"
                       srcDoc={w.latestCode || ""}
@@ -170,7 +168,6 @@ function Dashboard() {
                     <div className="absolute inset-0 bg-black/30" />
                   </div>
 
-                  {/* Content */}
                   <div className="p-5 flex flex-col gap-4 flex-1">
                     <h3 className="text-base font-semibold line-clamp-2">
                       {w.title || "Untitled Website"}

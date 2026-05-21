@@ -23,7 +23,7 @@ function Home() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Pricing se aane par login modal auto-open
+ 
   useEffect(() => {
     if (location.state?.openLogin) {
       setOpenLogin(true);
@@ -221,7 +221,7 @@ function Home() {
                 className="cursor-pointer rounded-2xl bg-white/5 border border-white/10 overflow-hidden"
               >
                 <div className="h-40 bg-black overflow-hidden">
-                  {/* ✅ FIX: sandbox attribute add kiya — pehle bilkul nahi tha */}
+               
                   <iframe
                     srcDoc={w.latestCode}
                     sandbox="allow-scripts"

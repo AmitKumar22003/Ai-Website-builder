@@ -35,8 +35,7 @@ function Generate() {
         { withCredentials: true },
       );
 
-      // ✅ Fix 1: loading pehle false karo — interval band ho jata hai
-      // ✅ Fix 2: websiteId use karo (website nahi)
+      
       setLoading(false);
       setProgress(100);
       navigate(`/editor/${result.data.websiteId}`);
