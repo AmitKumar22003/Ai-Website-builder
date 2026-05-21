@@ -64,10 +64,20 @@ function Dashboard() {
       try {
         setLoading(true);
         setError("");
-
-        const result = await axios.get(`${serverUrl}/api/website/get-all`, {
+        /*  */
+const result = await axios.get(
+  `${serverUrl}/api/website/get-all`,
+  {
+    headers: {
+      token: localStorage.getItem("token"),
+    },
+  }
+);
+       /*  const result = await axios.get(`${serverUrl}/api/website/get-all`, {
           withCredentials: true,
-        });
+        } */
+        
+        );
 
         setWebsites(result?.data || []);
       } catch (error) {
