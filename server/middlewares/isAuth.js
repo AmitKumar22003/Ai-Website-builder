@@ -3,6 +3,11 @@ import User from "../models/user.model.js";
 
 const isAuth = async (req, res, next) => {
   try {
+      console.log("Cookies:", req.cookies);
+
+    const token = req.cookies.token;
+
+    console.log("Token:", token);
     const token = req.cookies.token;
 
     if (!token) {
