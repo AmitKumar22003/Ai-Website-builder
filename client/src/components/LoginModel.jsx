@@ -23,7 +23,10 @@ function LoginModal({ open, onClose }) {
 
         { withCredentials: true }
       )
-     dispatch(setUserData(data))
+      /*  */
+      localStorage.setItem("token", data.token);
+      dispatch(setUserData(data.user));
+    /*  dispatch(setUserData(data)) */
      onClose()
     } catch (error) {
       console.log(error);
