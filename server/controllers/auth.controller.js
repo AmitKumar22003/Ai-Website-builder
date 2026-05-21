@@ -17,15 +17,14 @@ export const googleAuth = async (req, res) => {
       user = await User.create({ name, email, avatar });
     }
 
-    const token =await jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
+    const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
       expiresIn: "7d",
     });
 
     res.cookie("token", token, {
       httpOnly: true,
       secure: true,
-      sameSite: "none",
-      path:"/",
+      sameSite: "None",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
     return res.status(200).json(user);
