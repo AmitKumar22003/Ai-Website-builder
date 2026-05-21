@@ -159,7 +159,7 @@ export const generateWebsite = async (req, res) => {
       return res.status(400).json({ message: "prompt is required" });
     }
 
-    // ✅ Fix: re-fetch user from DB like File 2
+    
     const user = await User.findById(req.user._id);
 
     if (!user) {
@@ -185,7 +185,7 @@ export const generateWebsite = async (req, res) => {
       }
     }
 
-    // ✅ Fix: null check before accessing parsed.code
+   
     if (!parsed) {
       console.log("RAW AI RESPONSE:", raw);
       return res.status(400).json({ message: "AI returned invalid JSON" });
@@ -260,7 +260,7 @@ export const changes = async (req, res) => {
       return res.status(400).json({ message: "website not found" });
     }
 
-    // ✅ Fix: re-fetch user from DB like File 2
+   
     const user = await User.findById(req.user._id);
 
     if (!user) {
