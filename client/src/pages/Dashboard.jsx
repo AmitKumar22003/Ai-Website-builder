@@ -1,6 +1,6 @@
 import { ArrowLeft, Check, Rocket, Share2 } from "lucide-react";
 import React, { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -52,9 +52,14 @@ function Dashboard() {
 
 
   const handleCopy = async (site) => {
-    await navigator.clipboard.writeText(site.deployUrl);
-    setCopiedId(site._id);
-    setTimeout(() => setCopiedId(null), 2000);
+    try {
+      if (!site?.deployUrl) return;
+      await navigator.clipboard.writeText(site.deployUrl);
+      setCopiedId(site._id);
+      setTimeout(() => setCopiedId(null), 2000);
+    } catch (err) {
+      console.error("Copy Error:", err);
+    }
   };
 
 

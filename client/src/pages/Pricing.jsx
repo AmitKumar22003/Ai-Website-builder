@@ -52,6 +52,7 @@ function Pricing() {
   const navigate = useNavigate();
   const { userData } = useSelector((state) => state.user);
   const [loading, setLoading] = useState(null);
+  const [error, setError] = useState("");
 
   const handleBuy = async (planKey) => {
     if (!userData) {
@@ -62,6 +63,7 @@ function Pricing() {
       navigate("/dashboard");
       return;
     }
+    setError("");
     setLoading(planKey);
     try {
       const result = await axios.post(
@@ -69,9 +71,13 @@ function Pricing() {
         { planType: planKey },
         { withCredentials: true },
       );
-      window.location.href = result.data.sessionUrl;
-    } catch (error) {
-      console.log(error);
+      window.location.assign(result.data.sessionUrl);
+    } catch (err) {
+      console.log(err);
+      setError(
+        err?.response?.data?.message ||
+          "Failed to start checkout. Please try again.",
+      );
       setLoading(null);
     }
   };
@@ -99,6 +105,7 @@ function Pricing() {
         <p className="text-zinc-400 text-lg">
           Buy credits once. Build anytime.
         </p>
+        {error && <p className="mt-4 text-sm text-red-400">{error}</p>}
       </motion.div>
       <div className="relative z-10 max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
         {plans.map((p, i) => (
@@ -145,7 +152,7 @@ function Pricing() {
             </ul>
             <motion.button
               whileTap={{ scale: 0.96 }}
-              disabled={loading}
+              disabled={Boolean(loading)}
               onClick={() => handleBuy(p.key)}
               className={`w-full py-3 rounded-xl font-semibold transition
                               ${

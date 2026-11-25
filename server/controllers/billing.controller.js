@@ -9,7 +9,9 @@ try {
     if(!plan || plan.price==0){
         return res.status(400).json({message:"invalid paid plan"})
     }
-   const session=await stripe.checkout.sessions.create({
+    const frontendUrl = (process.env.FRONTEND_URL || "http://localhost:5173").replace(/\/+$/, "");
+
+    const session=await stripe.checkout.sessions.create({
     mode:"payment",
     payment_method_types:["card"],
     line_items:[
@@ -27,11 +29,11 @@ try {
 
     metadata:{
         userId:userId.toString(),
-        credits:plan.credits,
+        credits:String(plan.credits),
         plan:plan.plan
     },
-    success_url:`${process.env.FRONTEND_URL}/`,
-    cancel_url:`${process.env.FRONTEND_URL}/pricing`
+    success_url:`${frontendUrl}/`,
+    cancel_url:`${frontendUrl}/pricing`
 
    })
 

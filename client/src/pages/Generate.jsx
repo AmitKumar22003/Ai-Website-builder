@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import axios from "axios";
 import { serverUrl } from "../App";
+import { useDispatch, useSelector } from "react-redux";
+import { setUserData } from "../redux/userSlice";
 
 const PHASES = [
   "Analyzing your ideas...",
@@ -15,6 +17,8 @@ const PHASES = [
 
 function Generate() {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const { userData } = useSelector((state) => state.user);
 
   const [prompt, setPrompt] = useState("");
   const [loading, setLoading] = useState(false);
@@ -25,6 +29,8 @@ function Generate() {
   const handleGenerateWebsite = async () => {
     if (!prompt.trim()) return;
 
+    setProgress(0);
+    setPhaseIndex(0);
     setLoading(true);
     setError("");
 
@@ -35,24 +41,29 @@ function Generate() {
         { withCredentials: true },
       );
 
-      
+      if (userData && result.data?.remainingCredits !== undefined) {
+        dispatch(
+          setUserData({
+            ...userData,
+            credits: result.data.remainingCredits,
+          }),
+        );
+      }
+
       setLoading(false);
       setProgress(100);
       navigate(`/editor/${result.data.websiteId}`);
-
     } catch (error) {
       console.log(error);
       setLoading(false);
-      setError(
-        error?.response?.data?.message || "Something went wrong",
-      );
+      setProgress(0);
+      setPhaseIndex(0);
+      setError(error?.response?.data?.message || "Something went wrong");
     }
   };
 
   useEffect(() => {
     if (!loading) {
-      setProgress(0);
-      setPhaseIndex(0);
       return;
     }
 

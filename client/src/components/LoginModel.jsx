@@ -1,5 +1,5 @@
-import React from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import React, { useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { signInWithPopup } from "firebase/auth";
 import { auth, provider } from "../firebase";
 import axios from "axios";
@@ -7,26 +7,38 @@ import { serverUrl } from "../App";
 import { useDispatch } from "react-redux";
 import { setUserData } from "../redux/userSlice";
 
-function LoginModal({ open, onClose }) {
-  const dispatch=useDispatch()
+function LoginModel({ open, onClose }) {
+  const dispatch = useDispatch();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
   const handleGoogleAuth = async () => {
     try {
-      const result = await signInWithPopup(auth,provider);
+      setError("");
+      setLoading(true);
+      const result = await signInWithPopup(auth, provider);
       const user = result.user;
 
-      const { data } = await axios.post(`${serverUrl}/api/auth/google`,
+      const { data } = await axios.post(
+        `${serverUrl}/api/auth/google`,
         {
           name: user.displayName || "User",
           email: user.email || "",
           avatar: user.photoURL || "",
         },
-
-        { withCredentials: true }
-      )
-     dispatch(setUserData(data))
-     onClose()
-    } catch (error) {
-      console.log(error);
+        { withCredentials: true },
+      );
+      dispatch(setUserData(data));
+      onClose();
+    } catch (err) {
+      console.log(err);
+      setError(
+        err?.response?.data?.message ||
+          err?.message ||
+          "Google login failed. Please try again.",
+      );
+    } finally {
+      setLoading(false);
     }
   };
   return (
@@ -77,10 +89,11 @@ function LoginModal({ open, onClose }) {
                 </h2>
 
                 <motion.button
-                  whileHover={{ scale: 1.04 }}
-                  whileTap={{ scale: 0.96 }}
+                  whileHover={!loading ? { scale: 1.04 } : {}}
+                  whileTap={!loading ? { scale: 0.96 } : {}}
+                  disabled={loading}
                   onClick={handleGoogleAuth}
-                  className="group relative w-full h-13 rounded-xl bg-white text-black font-semibold shadow-xl overflow-hidden"
+                  className="group relative w-full h-13 rounded-xl bg-white text-black font-semibold shadow-xl overflow-hidden disabled:opacity-60"
                 >
                   <div className="relative flex items-center justify-center gap-3">
                     <img
@@ -88,9 +101,12 @@ function LoginModal({ open, onClose }) {
                       alt="google"
                       className="h-5 w-5"
                     />
-                    Continue with Google
+                    {loading ? "Signing in..." : "Continue with Google"}
                   </div>
                 </motion.button>
+                {error && (
+                  <p className="mt-4 text-xs text-red-400">{error}</p>
+                )}
                 <div className="flex items-center gap-4 my-10">
                   <div className="h-px flex-1 bg-white/10" />
                   <span className="text-xs text-zinc-500 tracking-wide">
@@ -117,4 +133,4 @@ function LoginModal({ open, onClose }) {
   );
 }
 
-export default LoginModal;
+export default LoginModel;

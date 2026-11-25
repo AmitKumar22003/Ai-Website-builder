@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 import LoginModel from "../components/LoginModel";
 import { useDispatch, useSelector } from "react-redux";
 import { Coins } from "lucide-react";
@@ -15,28 +15,23 @@ function Home() {
     "Production Ready Output",
   ];
 
-  const [openLogin, setOpenLogin] = useState(false);
+  const location = useLocation();
+  const [openLogin, setOpenLogin] = useState(() =>
+    Boolean(location.state?.openLogin),
+  );
   const [openProfile, setOpenProfile] = useState(false);
   const { userData } = useSelector((state) => state.user);
   const [websites, setWebsites] = useState(null);
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const location = useLocation();
-
- 
-  useEffect(() => {
-    if (location.state?.openLogin) {
-      setOpenLogin(true);
-    }
-  }, [location.state]);
 
   const handleLogOut = async () => {
-    console.log("logout Click");
     try {
       await axios.get(`${serverUrl}/api/auth/logout`, {
         withCredentials: true,
       });
       dispatch(setUserData(null));
+      setWebsites(null);
       setOpenProfile(false);
     } catch (error) {
       console.log(error);
@@ -126,7 +121,13 @@ function Home() {
                           {userData.email}
                         </p>
                       </div>
-                      <button className="md:hidden w-full px-4 py-3 flex items-center gap-2 text-sm border-b border-white/10 hover:bg-white/5">
+                      <button
+                        className="md:hidden w-full px-4 py-3 flex items-center gap-2 text-sm border-b border-white/10 hover:bg-white/5"
+                        onClick={() => {
+                          setOpenProfile(false);
+                          navigate("/pricing");
+                        }}
+                      >
                         <Coins size={14} className="text-yellow-400" />
                         <span className="text-zinc-300">Credits</span>
                         <span>{userData.credits}</span>

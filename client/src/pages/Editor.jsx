@@ -3,10 +3,28 @@ import React, { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { serverUrl } from "../App";
 
-import { Code2, MessageSquare, Monitor, Rocket, Send, X } from "lucide-react";
+import {
+  Code2,
+  ExternalLink,
+  MessageSquare,
+  Monitor,
+  Rocket,
+  Send,
+  X,
+} from "lucide-react";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 import Editor from "@monaco-editor/react";
+import { useDispatch, useSelector } from "react-redux";
+import { setUserData } from "../redux/userSlice";
+
+const THINKING_STEPS = [
+  "Understanding your request...",
+  "Planning layout changes...",
+  "Improving responsiveness...",
+  "Applying animations...",
+  "Finalizing updates...",
+];
 
 function Header({ title, onClose }) {
   return (
@@ -24,6 +42,8 @@ function Header({ title, onClose }) {
 
 function WebsiteEditor() {
   const { id } = useParams();
+  const dispatch = useDispatch();
+  const { userData } = useSelector((state) => state.user);
 
   const iframeRef = useRef(null);
 
@@ -40,16 +60,8 @@ function WebsiteEditor() {
   const [showFullPreview, setShowFullPreview] = useState(false);
   const [showChat, setShowChat] = useState(false);
 
-  const thinkingSteps = [
-    "Understanding your request...",
-    "Planning layout changes...",
-    "Improving responsiveness...",
-    "Applying animations...",
-    "Finalizing updates...",
-  ];
-
   const handleUpdate = async () => {
-    if (!prompt.trim()) return;
+    if (!prompt.trim() || updateLoading) return;
 
     setUpdateLoading(true);
 
@@ -80,13 +92,31 @@ function WebsiteEditor() {
         ...prev,
         {
           role: "ai",
-          content: result.data.message,
+          content: result.data.message || "Website updated successfully",
         },
       ]);
 
       setCode(result.data.code || "");
-    } catch (error) {
-      console.log(error);
+
+      if (userData && result.data?.remainingCredits !== undefined) {
+        dispatch(
+          setUserData({
+            ...userData,
+            credits: result.data.remainingCredits,
+          }),
+        );
+      }
+    } catch (err) {
+      console.log(err);
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: "ai",
+          content:
+            err?.response?.data?.message ||
+            "Failed to update website. Please try again.",
+        },
+      ]);
     } finally {
       setUpdateLoading(false);
     }
@@ -98,15 +128,23 @@ function WebsiteEditor() {
         `${serverUrl}/api/website/deploy/${website._id}`,
         { withCredentials: true },
       );
-      window.open(`${result.data.url}`, "_blank");
-    } catch (error) {
-      console.log(error);
+      if (result?.data?.url) {
+        setWebsite((prev) => ({
+          ...prev,
+          deployed: true,
+          deployUrl: result.data.url,
+        }));
+        window.open(result.data.url, "_blank");
+      }
+    } catch (err) {
+      console.log(err);
+      alert(err?.response?.data?.message || "Failed to deploy website");
     }
   };
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setThinkingIndex((prev) => (prev + 1) % thinkingSteps.length);
+      setThinkingIndex((prev) => (prev + 1) % THINKING_STEPS.length);
     }, 1200);
 
     return () => clearInterval(interval);
@@ -184,7 +222,7 @@ function WebsiteEditor() {
             {updateLoading && (
               <div className="max-w-[85%] mr-auto">
                 <div className="px-4 py-2.5 rounded-2xl text-xs bg-white/5 border border-white/10 text-zinc-400 italic">
-                  {thinkingSteps[thinkingIndex]}
+                  {THINKING_STEPS[thinkingIndex]}
                 </div>
               </div>
             )}
@@ -198,11 +236,16 @@ function WebsiteEditor() {
                 className="flex-1 rounded-2xl px-4 py-3 bg-white/5 border border-white/10 text-sm outline-none"
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !updateLoading) {
+                    handleUpdate();
+                  }
+                }}
               />
 
               <button
-                className="px-4 py-3 rounded-2xl bg-white text-black"
-                disabled={updateLoading}
+                className="px-4 py-3 rounded-2xl bg-white text-black disabled:opacity-50"
+                disabled={updateLoading || !prompt.trim()}
                 onClick={handleUpdate}
               >
                 <Send size={14} />
@@ -217,8 +260,13 @@ function WebsiteEditor() {
           <span className="text-xs text-zinc-400">Live Preview</span>
 
           <div className="flex gap-2">
-            {website.deployed ? (
-              ""
+            {website.deployed && website.deployUrl ? (
+              <button
+                className="flex items-center gap-2 px-4 py-1.5 rounded-lg bg-white/10 border border-white/15 text-sm font-semibold hover:bg-white/20 transition"
+                onClick={() => window.open(website.deployUrl, "_blank")}
+              >
+                <ExternalLink size={14} /> Live Site
+              </button>
             ) : (
               <button
                 className="flex items-center gap-2 px-4 py-1.5 rounded-lg bg-linear-to-r from-indigo-500 to-purple-500 text-sm font-semibold hover:scale-105 transition"
@@ -287,7 +335,7 @@ function WebsiteEditor() {
               {updateLoading && (
                 <div className="max-w-[85%] mr-auto">
                   <div className="px-4 py-2.5 rounded-2xl text-xs bg-white/5 border border-white/10 text-zinc-400 italic">
-                    {thinkingSteps[thinkingIndex]}
+                    {THINKING_STEPS[thinkingIndex]}
                   </div>
                 </div>
               )}
@@ -301,11 +349,16 @@ function WebsiteEditor() {
                   className="flex-1 rounded-2xl px-4 py-3 bg-white/5 border border-white/10 text-sm outline-none"
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !updateLoading) {
+                      handleUpdate();
+                    }
+                  }}
                 />
 
                 <button
-                  className="px-4 py-3 rounded-2xl bg-white text-black"
-                  disabled={updateLoading}
+                  className="px-4 py-3 rounded-2xl bg-white text-black disabled:opacity-50"
+                  disabled={updateLoading || !prompt.trim()}
                   onClick={handleUpdate}
                 >
                   <Send size={14} />

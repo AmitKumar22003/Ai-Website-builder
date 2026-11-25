@@ -155,7 +155,7 @@ export const generateWebsite = async (req, res) => {
   try {
     const { prompt } = req.body;
 
-    if (!prompt) {
+    if (!prompt || !prompt.trim()) {
       return res.status(400).json({ message: "prompt is required" });
     }
 
@@ -198,7 +198,7 @@ export const generateWebsite = async (req, res) => {
 
     const website = await Website.create({
       user: user._id,
-      title: prompt.slice(0, 60),
+      title: prompt.trim().slice(0, 60),
       latestCode: parsed.code,
       conversation: [
         {
@@ -239,6 +239,9 @@ export const getWebsiteById = async (req, res) => {
     return res.status(200).json(website);
   } catch (error) {
     console.log("GET WEBSITE ERROR:", error);
+    if (error.name === "CastError") {
+      return res.status(404).json({ message: "website not found" });
+    }
     return res.status(500).json({ message: error.message || "get website by id error" });
   }
 };
@@ -247,7 +250,7 @@ export const changes = async (req, res) => {
   try {
     const { prompt } = req.body;
 
-    if (!prompt) {
+    if (!prompt || !prompt.trim()) {
       return res.status(400).json({ message: "prompt is required" });
     }
 
@@ -357,20 +360,25 @@ export const deploy = async (req, res) => {
     }
 
     if (!website.slug) {
-      website.slug =
+      const baseSlug =
         website.title
           .toLowerCase()
           .replace(/[^a-z0-9]/g, "")
-          .slice(0, 60) + website._id.toString().slice(-5);
+          .slice(0, 60) || "site";
+      website.slug = baseSlug + website._id.toString().slice(-5);
     }
 
+    const frontendUrl = (process.env.FRONTEND_URL || "http://localhost:5173").replace(/\/+$/, "");
     website.deployed = true;
-    website.deployUrl = `${process.env.FRONTEND_URL}/site/${website.slug}`;
+    website.deployUrl = `${frontendUrl}/site/${website.slug}`;
     await website.save();
 
     return res.status(200).json({ url: website.deployUrl });
   } catch (error) {
     console.log("DEPLOY WEBSITE ERROR:", error);
+    if (error.name === "CastError") {
+      return res.status(404).json({ message: "website not found" });
+    }
     return res.status(500).json({ message: error.message || "deploy website error" });
   }
 };
@@ -381,7 +389,7 @@ export const getBySlug = async (req, res) => {
     const website = await Website.findOne({ slug: req.params.slug });
 
     if (!website) {
-      return res.status(400).json({ message: "website not found" });
+      return res.status(404).json({ message: "website not found" });
     }
 
     return res.status(200).json(website);
