@@ -3,7 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "motion/react";
 import axios from "axios";
-import { serverUrl } from "../App";
+import { serverUrl } from "../config/api";
 import { useDispatch, useSelector } from "react-redux";
 import { setUserData } from "../redux/userSlice";
 
@@ -49,7 +49,6 @@ function Generate() {
           }),
         );
       }
-
       setLoading(false);
       setProgress(100);
       navigate(`/editor/${result.data.websiteId}`);

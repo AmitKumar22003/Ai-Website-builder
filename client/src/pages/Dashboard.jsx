@@ -4,7 +4,7 @@ import { motion } from "motion/react";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import { serverUrl } from "../App";
+import { serverUrl } from "../config/api";
 
 function Dashboard() {
   const { userData } = useSelector((state) => state.user);
@@ -68,10 +68,11 @@ function Dashboard() {
       try {
         setLoading(true);
         setError("");
-
-        const result = await axios.get(`${serverUrl}/api/website/get-all`, {
+     const result = await axios.get(`${serverUrl}/api/website/get-all`, {
           withCredentials: true,
-        });
+        } 
+        
+        );
 
         setWebsites(result?.data || []);
       } catch (error) {
@@ -83,7 +84,6 @@ function Dashboard() {
     };
 
     handleGetAllWebsites();
-    
   }, []);
 
   return (
@@ -111,9 +111,7 @@ function Dashboard() {
         </div>
       </div>
 
-     
       <div className="max-w-7xl mx-auto px-6 py-10">
-       
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
@@ -130,7 +128,6 @@ function Dashboard() {
           </div>
         )}
 
-        
         {error && !loading && (
           <div className="mt-24 text-center text-red-400">{error}</div>
         )}
@@ -162,7 +159,6 @@ function Dashboard() {
                     className="relative h-40 bg-black cursor-pointer overflow-hidden"
                     onClick={() => navigate(`/editor/${w._id}`)}
                   >
-                  
                     <iframe
                       sandbox="allow-scripts"
                       srcDoc={w.latestCode || ""}

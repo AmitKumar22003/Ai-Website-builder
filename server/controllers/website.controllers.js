@@ -159,7 +159,6 @@ export const generateWebsite = async (req, res) => {
       return res.status(400).json({ message: "prompt is required" });
     }
 
-    
     const user = await User.findById(req.user._id);
 
     if (!user) {
@@ -185,7 +184,6 @@ export const generateWebsite = async (req, res) => {
       }
     }
 
-   
     if (!parsed) {
       console.log("RAW AI RESPONSE:", raw);
       return res.status(400).json({ message: "AI returned invalid JSON" });
@@ -263,7 +261,6 @@ export const changes = async (req, res) => {
       return res.status(400).json({ message: "website not found" });
     }
 
-   
     const user = await User.findById(req.user._id);
 
     if (!user) {

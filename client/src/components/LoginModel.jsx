@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { signInWithPopup } from "firebase/auth";
 import { auth, provider } from "../firebase";
 import axios from "axios";
-import { serverUrl } from "../App";
+import { serverUrl } from "../config/api";
 import { useDispatch } from "react-redux";
 import { setUserData } from "../redux/userSlice";
 
@@ -34,7 +34,9 @@ function LoginModel({ open, onClose }) {
       console.log(err);
       setError(
         err?.response?.data?.message ||
-          err?.message ||
+          (!err?.response && err?.message === "Network Error"
+            ? `Cannot reach server at ${serverUrl}. Start the backend server (nodemon index.js) and try again.`
+            : err?.message) ||
           "Google login failed. Please try again.",
       );
     } finally {

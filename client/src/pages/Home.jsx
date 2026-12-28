@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import LoginModel from "../components/LoginModel";
 import { useDispatch, useSelector } from "react-redux";
 import { Coins } from "lucide-react";
-import { serverUrl } from "../App";
+import { serverUrl } from "../config/api";
 import { setUserData } from "../redux/userSlice";
 import axios from "axios";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -55,7 +55,7 @@ function Home() {
 
   return (
     <div className="relative min-h-screen bg-[#040404] text-white overflow-hidden">
-      {/* Navbar */}
+
       <motion.div
         initial={{ y: -40, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
@@ -154,7 +154,7 @@ function Home() {
         </div>
       </motion.div>
 
-      {/* Hero Section */}
+  
       <section className="pt-44 pb-32 px-6 text-center">
         <motion.h1
           initial={{ opacity: 0, y: 40 }}
@@ -186,7 +186,7 @@ function Home() {
         </button>
       </section>
 
-      {/* Highlights — only show when NOT logged in */}
+     
       {!userData && (
         <section className="max-w-7xl mx-auto px-6 pb-32">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
@@ -208,7 +208,7 @@ function Home() {
         </section>
       )}
 
-      {/* Your Websites — only show when logged in and has websites */}
+     
       {userData && websites?.length > 0 && (
         <section className="max-w-7xl mx-auto px-6 pb-32">
           <h3 className="text-2xl font-semibold mb-6">Your Websites</h3>
@@ -222,7 +222,6 @@ function Home() {
                 className="cursor-pointer rounded-2xl bg-white/5 border border-white/10 overflow-hidden"
               >
                 <div className="h-40 bg-black overflow-hidden">
-               
                   <iframe
                     srcDoc={w.latestCode}
                     sandbox="allow-scripts"
@@ -245,12 +244,12 @@ function Home() {
         </section>
       )}
 
-      {/* Footer */}
+    
       <footer className="border-t border-white/10 py-10 text-center text-sm text-zinc-500">
         &copy; {new Date().getFullYear()} GenWeb.ai
       </footer>
 
-      {/* Login Modal */}
+    
       {openLogin && (
         <LoginModel open={openLogin} onClose={() => setOpenLogin(false)} />
       )}

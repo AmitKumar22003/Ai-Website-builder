@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import axios from "axios";
-import { serverUrl } from "../App";
+import { serverUrl } from "../config/api";
 import { setUserData } from "../redux/userSlice";
 import { useDispatch } from "react-redux";
 

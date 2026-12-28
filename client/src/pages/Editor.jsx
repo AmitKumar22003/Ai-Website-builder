@@ -1,7 +1,7 @@
 import axios from "axios";
 import React, { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
-import { serverUrl } from "../App";
+import { serverUrl } from "../config/api";
 
 import {
   Code2,
@@ -291,7 +291,7 @@ function WebsiteEditor() {
         </div>
 
         <div className="flex-1 bg-white">
-          {/* ✅ FIX: allow-same-origin hataya */}
+       
           <iframe
             ref={iframeRef}
             sandbox="allow-scripts allow-forms"
@@ -421,7 +421,7 @@ function WebsiteEditor() {
               <X size={20} />
             </button>
 
-            {/* ✅ FIX: allow-same-origin hataya */}
+       
             <iframe
               className="w-full h-full bg-white"
               srcDoc={code}
